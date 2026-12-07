@@ -1,0 +1,31 @@
+# Ortam ve gizli anahtarlar (Rehber §11: .env repoya girmez)
+.env
+.env.*
+!.env.example
+auth.json
+
+# Bağımlılıklar
+/vendor/
+/node_modules/
+
+# Derleme çıktıları
+/public/build/
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+
+# Test ve araç önbellekleri
+/.phpunit.cache
+.phpunit.result.cache
+/coverage/
+.php-cs-fixer.cache
+
+# GeoLite2 veritabanı (lisans gereği repoya girmez)
+*.mmdb
+
+# Editör ve işletim sistemi
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
