@@ -2,7 +2,7 @@ name: Testler
 
 on:
   push:
-    branches: [main, 'feature/**']
+    branches: [main, "feature/**"]
   pull_request:
 
 permissions:
@@ -18,13 +18,13 @@ jobs:
         env:
           MYSQL_DATABASE: testing
           MYSQL_ROOT_PASSWORD: password
-        ports: ['3306:3306']
+        ports: ["3306:3306"]
         options: >-
           --health-cmd="mysqladmin ping -ppassword"
           --health-interval=10s --health-timeout=5s --health-retries=5
       redis:
         image: redis:alpine
-        ports: ['6379:6379']
+        ports: ["6379:6379"]
         options: >-
           --health-cmd="redis-cli ping"
           --health-interval=10s --health-timeout=5s --health-retries=5
@@ -43,12 +43,18 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.5'
+          php-version: "8.5"
           extensions: mbstring, pdo_mysql, redis
           coverage: none
 
       - name: Composer bağımlılıklarını kur
         run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Kod stilini kontrol et (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Statik analiz (Larastan)
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
 
       - name: Ortam dosyasını hazırla
         run: |
