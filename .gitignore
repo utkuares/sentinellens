@@ -29,3 +29,10 @@ auth.json
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Log ve diğer editörler (Laravel varsayılanı)
+*.log
+/.fleet
+/.nova
+/.zed
+.phpactor.json
