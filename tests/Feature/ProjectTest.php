@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\Organization;
 use App\Models\Project;
+use App\Services\ProjectKeyGenerator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -46,5 +47,19 @@ final class ProjectTest extends TestCase
         $project = Project::factory()->create(['allowed_domains' => ['blogum.com']]);
 
         $this->assertSame(['blogum.com'], $project->fresh()->allowed_domains);
+    }
+
+    public function test_assign_keys_stores_public_key_and_only_secret_hash(): void
+    {
+        $project = Project::factory()->create();
+        $keys = (new ProjectKeyGenerator)->generate();
+
+        $project->assignKeys($keys);
+        $project->save();
+
+        $storedProject = $project->fresh();
+        $this->assertSame($keys->publicKey, $storedProject->public_key);
+        $this->assertSame($keys->secretKeyHash, $storedProject->secret_key_hash);
+        $this->assertDatabaseMissing('projects', ['secret_key_hash' => $keys->plainSecretKey]);
     }
 }

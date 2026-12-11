@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Services\GeneratedProjectKeys;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -33,5 +34,11 @@ final class Project extends Model
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function assignKeys(GeneratedProjectKeys $keys): void
+    {
+        $this->public_key = $keys->publicKey;
+        $this->secret_key_hash = $keys->secretKeyHash;
     }
 }
