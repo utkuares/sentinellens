@@ -30,4 +30,65 @@ final class ProjectPageTest extends TestCase
             ->assertSee('Benim Blogum')
             ->assertDontSee('Başkasının Sitesi');
     }
+
+    public function test_user_can_create_project_and_sees_secret_key_once(): void
+    {
+        $organization = Organization::factory()->create();
+
+        $response = $this->actingAs($organization->owner)
+            ->post('/projects', ['name' => 'Yeni Blog']);
+
+        $response->assertRedirect('/projects');
+
+        $project = Project::query()->sole();
+        $this->assertTrue($project->organization->is($organization));
+        $this->assertSame('Yeni Blog', $project->name);
+
+        $plainSecretKey = session('plainSecretKey');
+        $this->assertIsString($plainSecretKey);
+        $this->assertSame(hash('sha256', $plainSecretKey), $project->secret_key_hash);
+
+        $this->get('/projects')
+            ->assertOk()
+            ->assertSee($plainSecretKey);
+
+        $this->get('/projects')
+            ->assertOk()
+            ->assertDontSee($plainSecretKey);
+    }
+
+    public function test_project_name_is_required(): void
+    {
+        $organization = Organization::factory()->create();
+
+        $this->actingAs($organization->owner)
+            ->post('/projects', ['name' => ''])
+            ->assertSessionHasErrors('name');
+
+        $this->assertDatabaseEmpty('projects');
+    }
+
+    public function test_organization_id_from_form_is_ignored(): void
+    {
+        $organization = Organization::factory()->create();
+        $otherOrganization = Organization::factory()->create();
+
+        $this->actingAs($organization->owner)
+            ->post('/projects', [
+                'name' => 'Sızma Denemesi',
+                'organization_id' => $otherOrganization->id,
+            ])
+            ->assertRedirect('/projects');
+
+        $this->assertTrue(Project::query()->sole()->organization->is($organization));
+        $this->assertSame(0, $otherOrganization->projects()->count());
+    }
+
+    public function test_guest_cannot_create_project(): void
+    {
+        $this->post('/projects', ['name' => 'Misafir Projesi'])
+            ->assertRedirect('/login');
+
+        $this->assertDatabaseEmpty('projects');
+    }
 }
