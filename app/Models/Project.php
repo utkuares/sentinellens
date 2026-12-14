@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'allowed_domains', 'retention_days', 'timezone'])]
 #[Hidden(['secret_key_hash'])]
@@ -34,6 +35,12 @@ final class Project extends Model
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    /** @return HasMany<Person, $this> */
+    public function persons(): HasMany
+    {
+        return $this->hasMany(Person::class);
     }
 
     public function assignKeys(GeneratedProjectKeys $keys): void
