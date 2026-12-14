@@ -9,7 +9,11 @@
 
     @if (session('plainSecretKey'))
         <div role="alert">
-            <p><strong>{{ session('createdProjectName') }}</strong> projesi oluşturuldu.</p>
+            @if (session('rotatedProjectName'))
+                <p><strong>{{ session('rotatedProjectName') }}</strong> projesinin anahtarları yenilendi. Eski anahtarlar artık geçersiz.</p>
+            @else
+                <p><strong>{{ session('createdProjectName') }}</strong> projesi oluşturuldu.</p>
+            @endif
             <p>Gizli anahtar: <code>{{ session('plainSecretKey') }}</code></p>
             <p>Bu anahtarı şimdi güvenli bir yere kaydet. Bir daha gösterilmeyecek.</p>
         </div>
@@ -42,6 +46,10 @@
                 <li>
                     <strong>{{ $project->name }}</strong>
                     · Açık anahtar: <code>{{ $project->public_key }}</code>
+                    <form method="POST" action="{{ route('projects.key-rotations.store', $project) }}">
+                        @csrf
+                        <button type="submit">Anahtarı yenile</button>
+                    </form>
                 </li>
             @endforeach
         </ul>

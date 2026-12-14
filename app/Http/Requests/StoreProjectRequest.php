@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Models\Project;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class StoreProjectRequest extends FormRequest
@@ -12,7 +13,7 @@ final class StoreProjectRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('create', Project::class) ?? false;
     }
 
     /** @return array<string, list<string>> */
