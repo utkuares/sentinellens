@@ -57,4 +57,3 @@ final class ProjectKeyRotationTest extends TestCase
             ->assertRedirect('/login');
     }
 }
-
