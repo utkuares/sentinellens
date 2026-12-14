@@ -13,7 +13,13 @@ return new class extends Migration
     {
         Schema::create('persons', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('project_id')->constrained()->cascadeOnDelete();
+            $table->string('distinct_id');
+            $table->timestamp('first_seen_at');
+            $table->timestamp('last_seen_at');
             $table->timestamps();
+
+            $table->unique(['project_id', 'distinct_id']);
         });
     }
 
