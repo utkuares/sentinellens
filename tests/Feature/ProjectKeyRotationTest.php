@@ -56,4 +56,4 @@ final class ProjectKeyRotationTest extends TestCase
         $this->post("/projects/{$project->id}/key-rotations")
             ->assertRedirect('/login');
     }
-}
+    }
