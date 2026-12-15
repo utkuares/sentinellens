@@ -13,7 +13,25 @@ return new class extends Migration
     {
         Schema::create('events', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('project_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('person_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('session_id', 64);
+            $table->string('name', 100);
+            $table->string('path', 2048)->nullable();
+            $table->string('referrer_host')->nullable();
+            $table->json('properties')->nullable();
+            $table->char('ip_hash', 64);
+            $table->string('browser', 50)->nullable();
+            $table->string('os', 50)->nullable();
+            $table->string('device_type', 20)->nullable();
+            $table->char('country_code', 2)->nullable();
+            $table->string('city', 100)->nullable();
+            $table->timestamp('occurred_at');
+            $table->timestamp('received_at');
+
+            $table->index(['project_id', 'occurred_at']);
+            $table->index(['project_id', 'name', 'occurred_at']);
+            $table->index(['project_id', 'ip_hash', 'occurred_at']);
         });
     }
 
