@@ -43,6 +43,12 @@ final class Project extends Model
         return $this->hasMany(Person::class);
     }
 
+    /** @return HasMany<Event, $this> */
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class);
+    }
+
     public function assignKeys(GeneratedProjectKeys $keys): void
     {
         $this->public_key = $keys->publicKey;
