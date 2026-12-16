@@ -1,0 +1,1 @@
+Hoş geldin, {{ auth()->user()->name }}! Burası SentinelLens paneli.
