@@ -10,8 +10,8 @@ use App\Http\Requests\StoreEventBatchRequest;
 use App\Jobs\ProcessEventBatchJob;
 use App\Models\Project;
 use App\Support\ApiResponse;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\CarbonImmutable;
 use Symfony\Component\HttpFoundation\Response;
 
 final class EventIngestController extends Controller
