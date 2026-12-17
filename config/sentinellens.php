@@ -17,4 +17,18 @@ return [
         'max_payload_kb' => (int) env('SENTINELLENS_MAX_PAYLOAD_KB', 64),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Gizlilik
+    |--------------------------------------------------------------------------
+    |
+    | IP adresleri HMAC-SHA256 ile bu anahtarla hash'lenir, ham IP saklanmaz.
+    | Anahtar sadece .env'de durur; değişirse eski hash'ler eşleşmez.
+    |
+    */
+
+    'privacy' => [
+        'ip_hash_key' => env('IP_HASH_KEY'),
+    ],
+
 ];
