@@ -8,6 +8,8 @@ use App\Models\Event;
 use App\Models\Person;
 use App\Models\Project;
 use App\Services\IpHasher;
+use App\Services\ParsedUserAgent;
+use App\Services\UserAgentParser;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -31,15 +33,16 @@ final class ProcessEventBatchJob implements ShouldBeEncrypted, ShouldQueue
         public readonly CarbonImmutable $receivedAt,
     ) {}
 
-    public function handle(IpHasher $ipHasher): void
+    public function handle(IpHasher $ipHasher, UserAgentParser $userAgentParser): void
     {
         $ipHash = $ipHasher->hash($this->project->id, $this->ipAddress);
+        $userAgent = $userAgentParser->parse($this->userAgent);
 
-        DB::transaction(function () use ($ipHash): void {
+        DB::transaction(function () use ($ipHash, $userAgent): void {
             $personIds = $this->upsertPersons();
 
             Event::query()->insert(array_map(
-                fn (array $event): array => $this->toEventRow($event, $personIds[$event['distinct_id']], $ipHash),
+                fn (array $event): array => $this->toEventRow($event, $personIds[$event['distinct_id']], $ipHash, $userAgent),
                 $this->events,
             ));
         });
@@ -83,7 +86,7 @@ final class ProcessEventBatchJob implements ShouldBeEncrypted, ShouldQueue
      * @param  array<string, mixed>  $event
      * @return array<string, mixed>
      */
-    private function toEventRow(array $event, int $personId, string $ipHash): array
+    private function toEventRow(array $event, int $personId, string $ipHash, ParsedUserAgent $userAgent): array
     {
         return [
             'project_id' => $this->project->id,
@@ -94,6 +97,9 @@ final class ProcessEventBatchJob implements ShouldBeEncrypted, ShouldQueue
             'referrer_host' => $this->referrerHost($event['referrer'] ?? null),
             'properties' => isset($event['properties']) ? json_encode($event['properties']) : null,
             'ip_hash' => $ipHash,
+            'browser' => $userAgent->browser,
+            'os' => $userAgent->os,
+            'device_type' => $userAgent->deviceType,
             'occurred_at' => $this->toDatabaseTime($event['occurred_at']),
             'received_at' => $this->receivedAt->utc()->format(self::DATETIME_FORMAT),
         ];
