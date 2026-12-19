@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Jobs\ProcessEventBatchJob;
 use App\Models\Project;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Queue;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
@@ -86,5 +87,18 @@ final class EventIngestTest extends TestCase
                 ],
             ],
         ];
+    }
+
+    /** TC-005 */
+    public function test_more_than_max_events_returns_422_and_nothing_is_queued(): void
+    {
+        $project = Project::factory()->create();
+        $tooMany = Config::integer('sentinellens.ingest.max_events_per_batch') + 1;
+        $events = array_fill(0, $tooMany, $this->validPayload()['events'][0]);
+
+        $this->postJson(self::ENDPOINT, ['events' => $events], ['X-Project-Key' => $project->public_key])
+            ->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        Queue::assertNothingPushed();
     }
 }
