@@ -94,4 +94,21 @@ final class ProcessEventBatchTest extends TestCase
             'occurred_at' => $occurredAt,
         ];
     }
+
+    public function test_events_store_browser_os_and_device_type_from_user_agent(): void
+    {
+        $project = Project::factory()->create();
+
+        $this->withHeader('User-Agent', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1');
+
+        $this->sendBatch($project, [
+            $this->event('anon_1', '2026-12-17T10:00:00Z'),
+        ])->assertAccepted();
+
+        $this->assertDatabaseHas('events', [
+            'browser' => 'Safari',
+            'os' => 'iOS',
+            'device_type' => 'mobile',
+        ]);
+    }
 }
