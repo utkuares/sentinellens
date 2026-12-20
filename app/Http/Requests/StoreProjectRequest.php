@@ -37,7 +37,7 @@ final class StoreProjectRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'proje adı',
+            'name' => __('proje adı'),
         ];
     }
 }

@@ -48,7 +48,7 @@ class CreateNewUser implements CreatesNewUsers
             ]);
 
             $user->ownedOrganizations()->create([
-                'name' => 'Kişisel Organizasyon',
+                'name' => __('Kişisel Organizasyon'),
             ]);
 
             return $user;
