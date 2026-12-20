@@ -90,6 +90,28 @@ final class ProjectPageTest extends TestCase
         $this->assertDatabaseEmpty('projects');
     }
 
+    public function test_project_name_with_only_whitespace_is_rejected(): void
+    {
+        $organization = Organization::factory()->create();
+
+        $this->actingAs($organization->owner)
+            ->post('/projects', ['name' => '   '])
+            ->assertSessionHasErrors('name');
+
+        $this->assertDatabaseEmpty('projects');
+    }
+
+    public function test_project_name_is_trimmed_before_saving(): void
+    {
+        $organization = Organization::factory()->create();
+
+        $this->actingAs($organization->owner)
+            ->post('/projects', ['name' => '  Blog  '])
+            ->assertRedirect('/projects');
+
+        $this->assertSame('Blog', Project::query()->sole()->name);
+    }
+
     public function test_organization_id_from_form_is_ignored(): void
     {
         $organization = Organization::factory()->create();
