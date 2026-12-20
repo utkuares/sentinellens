@@ -23,7 +23,7 @@ class ProjectFactory extends Factory
             'organization_id' => Organization::factory(),
             'name' => fake()->domainWord(),
             'public_key' => 'pk_'.Str::random(32),
-            'secret_key_hash' => hash('sha256', 'sk_'.Str::random(40)),
+            'secret_key_hash' => hash('sha256', 'sk_'.Str::random(48)),
             'allowed_domains' => [fake()->domainName()],
             'retention_days' => 90,
             'timezone' => 'Europe/Istanbul',
