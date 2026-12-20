@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -29,6 +30,27 @@ final class ProjectPageTest extends TestCase
             ->assertOk()
             ->assertSee('Benim Blogum')
             ->assertDontSee('Başkasının Sitesi');
+    }
+
+    public function test_user_without_organization_sees_empty_project_list(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get('/projects')
+            ->assertOk()
+            ->assertSee('Henüz projen yok.');
+    }
+
+    public function test_user_without_organization_cannot_create_project(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post('/projects', ['name' => 'Sahipsiz Proje'])
+            ->assertForbidden();
+
+        $this->assertDatabaseEmpty('projects');
     }
 
     public function test_user_can_create_project_and_sees_secret_key_once(): void
