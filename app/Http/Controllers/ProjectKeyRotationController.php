@@ -15,10 +15,10 @@ final class ProjectKeyRotationController extends Controller
     {
         Gate::authorize('update', $project);
 
-        $plainSecretKey = $rotateProjectKeys->handle($project);
+        $result = $rotateProjectKeys->handle($project);
 
         return to_route('projects.index')
-            ->with('plainSecretKey', $plainSecretKey)
-            ->with('rotatedProjectName', $project->name);
+            ->with('plainSecretKey', $result->plainSecretKey)
+            ->with('rotatedProjectName', $result->project->name);
     }
 }

@@ -13,13 +13,13 @@ final readonly class RotateProjectKeys
         private ProjectKeyGenerator $keyGenerator,
     ) {}
 
-    public function handle(Project $project): string
+    public function handle(Project $project): RotatedProject
     {
         $keys = $this->keyGenerator->generate();
 
         $project->assignKeys($keys);
         $project->save();
 
-        return $keys->plainSecretKey;
+        return new RotatedProject($project, $keys->plainSecretKey);
     }
 }
