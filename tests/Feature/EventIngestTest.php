@@ -101,4 +101,18 @@ final class EventIngestTest extends TestCase
 
         Queue::assertNothingPushed();
     }
+
+    /** TC-005 */
+    public function test_payload_above_size_limit_returns_413_and_nothing_is_queued(): void
+    {
+        $project = Project::factory()->create();
+        $maxBytes = Config::integer('sentinellens.ingest.max_payload_kb') * 1024;
+        $event = $this->validPayload()['events'][0];
+        $event['properties'] = ['padding' => str_repeat('a', $maxBytes)];
+
+        $this->postJson(self::ENDPOINT, ['events' => [$event]], ['X-Project-Key' => $project->public_key])
+            ->assertStatus(Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
+
+        Queue::assertNothingPushed();
+    }
 }
