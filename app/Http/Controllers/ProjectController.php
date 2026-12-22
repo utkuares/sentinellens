@@ -15,9 +15,10 @@ final class ProjectController extends Controller
 {
     public function index(#[CurrentUser] User $user): View
     {
-        $projects = $user->personalOrganization->projects()
+        $projects = $user->personalOrganization?->projects()
             ->latest()
-            ->get(['id', 'name', 'public_key', 'created_at']);
+            ->get(['id', 'name', 'public_key', 'created_at'])
+            ?? collect();
 
         return view('projects.index', ['projects' => $projects]);
     }

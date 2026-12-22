@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -29,6 +30,27 @@ final class ProjectPageTest extends TestCase
             ->assertOk()
             ->assertSee('Benim Blogum')
             ->assertDontSee('Başkasının Sitesi');
+    }
+
+    public function test_user_without_organization_sees_empty_project_list(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get('/projects')
+            ->assertOk()
+            ->assertSee('Henüz projen yok.');
+    }
+
+    public function test_user_without_organization_cannot_create_project(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post('/projects', ['name' => 'Sahipsiz Proje'])
+            ->assertForbidden();
+
+        $this->assertDatabaseEmpty('projects');
     }
 
     public function test_user_can_create_project_and_sees_secret_key_once(): void
@@ -66,6 +88,28 @@ final class ProjectPageTest extends TestCase
             ->assertSessionHasErrors('name');
 
         $this->assertDatabaseEmpty('projects');
+    }
+
+    public function test_project_name_with_only_whitespace_is_rejected(): void
+    {
+        $organization = Organization::factory()->create();
+
+        $this->actingAs($organization->owner)
+            ->post('/projects', ['name' => '   '])
+            ->assertSessionHasErrors('name');
+
+        $this->assertDatabaseEmpty('projects');
+    }
+
+    public function test_project_name_is_trimmed_before_saving(): void
+    {
+        $organization = Organization::factory()->create();
+
+        $this->actingAs($organization->owner)
+            ->post('/projects', ['name' => '  Blog  '])
+            ->assertRedirect('/projects');
+
+        $this->assertSame('Blog', Project::query()->sole()->name);
     }
 
     public function test_organization_id_from_form_is_ignored(): void
