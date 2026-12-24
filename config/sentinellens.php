@@ -31,4 +31,18 @@ return [
         'ip_hash_key' => env('IP_HASH_KEY'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Konum (GeoLite2)
+    |--------------------------------------------------------------------------
+    |
+    | IP'den ülke ve şehir bulmak için MaxMind GeoLite2 City veritabanı.
+    | Dosya lisans ve boyut nedeniyle repoda değil, herkes kendisi indirir.
+    |
+    */
+
+    'geoip' => [
+        'database_path' => env('GEOIP_DATABASE_PATH', storage_path('app/geoip/GeoLite2-City.mmdb')),
+    ],
+
 ];
